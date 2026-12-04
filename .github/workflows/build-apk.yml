@@ -18,7 +18,7 @@ jobs:
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 17
+          java-version: '17'
 
       - name: Install Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -26,8 +26,28 @@ jobs:
           gradle-version: '8.9'
 
       - name: Extract project
+        run: unzip InstagramUsernameChecker-Android-Project.zip -d source
+
+      - name: Fix Java version
         run: |
-          unzip InstagramUsernameChecker-Android-Project.zip -d source
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("source/app/build.gradle.kts")
+          s = p.read_text()
+          s = s.replace(
+              "android {",
+              """android {
+              compileOptions {
+                  sourceCompatibility = JavaVersion.VERSION_17
+                  targetCompatibility = JavaVersion.VERSION_17
+              }
+              kotlinOptions {
+                  jvmTarget = "17"
+              }""",
+              1
+          )
+          p.write_text(s)
+          PY
 
       - name: Build APK
         run: gradle -p source assembleDebug
@@ -37,3 +57,4 @@ jobs:
         with:
           name: Instagram-Username-Checker
           path: source/app/build/outputs/apk/debug/app-debug.apk
+          
