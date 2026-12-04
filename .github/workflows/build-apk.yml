@@ -9,7 +9,6 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -28,7 +27,7 @@ jobs:
       - name: Extract project
         run: unzip InstagramUsernameChecker-Android-Project.zip -d source
 
-      - name: Fix Java version
+      - name: Fix build settings
         run: |
           python3 - <<'PY'
           from pathlib import Path
@@ -47,14 +46,13 @@ jobs:
               1
           )
           p.write_text(s)
+
+          p = Path("source/app/src/main/java/com/example/usernamechecker/MainActivity.kt")
+          s = p.read_text().replace("singleLine = true", "setSingleLine(true)")
+          p.write_text(s)
           PY
 
-      
-      - name: Fix Kotlin source
-        run: |
-          sed -i 's/singleLine = true/setSingleLine(true)/' source/app/src/main/java/com/example/usernamechecker/MainActivity.kt
-          
-             - name: Build APK
+      - name: Build APK
         run: gradle -p source assembleDebug
 
       - name: Save APK
