@@ -49,7 +49,11 @@ jobs:
           p.write_text(s)
           PY
 
-      - name: Build APK
+      
+      - name: Fix Kotlin source
+        run: |
+          sed -i 's/singleLine = true/setSingleLine(true)/' source/app/src/main/java/com/example/usernamechecker/MainActivity.kt
+          
         run: gradle -p source assembleDebug
 
       - name: Save APK
