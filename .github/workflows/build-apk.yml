@@ -54,6 +54,7 @@ jobs:
         run: |
           sed -i 's/singleLine = true/setSingleLine(true)/' source/app/src/main/java/com/example/usernamechecker/MainActivity.kt
           
+             - name: Build APK
         run: gradle -p source assembleDebug
 
       - name: Save APK
